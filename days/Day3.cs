@@ -40,26 +40,26 @@ namespace AdventOfCode2026 {
         }
         public override int Part2() {
             int count = 0;
-            HashSet<(int, int, int, int, int, int, int, int)> visited = new HashSet<(int, int, int, int, int, int, int, int)>();
             for (int row = 0; row < map.Length; row++) {
                 for (int rightRow = row; rightRow < map.Length; rightRow++) {
-                    List<int> columns = cols[row];
+                    List<int> topColumns = cols[row];
                     List<int> rightColumns = cols[rightRow];
 
-                    // first coord is row, columns[col]
-                    for (int topCol = 0; topCol < columns.Count; topCol++) {
+                    // first coord is row, topColumns[col]
+                    for (int topCol = 0; topCol < topColumns.Count; topCol++) {
 
                         // second coord is rightRow, rightColumns[rightCol]
                         for (int rightCol = 0; rightCol < rightColumns.Count; rightCol++) {
                             if (row == rightRow && topCol == rightCol) continue; // ignore the same coordinates appearing
-                            if (rightColumns[rightCol] < columns[topCol]) continue; // ignore if second coord is not to the right of first, if same then it's an ordinary square
+                            if (rightColumns[rightCol] < topColumns[topCol]) continue; // ignore if second coord is not to the right of first, if same then it's an ordinary square
+                            if (topColumns[topCol] == rightColumns[rightCol]) continue; // ignore if they have the same column, since it is handled when they have the same row
 
                             // determine if there exists any diagonal or otherwise squares using differences in coordinates
                             int rowDiff = rightRow - row;
-                            int colDiff = rightColumns[rightCol] - columns[topCol];
+                            int colDiff = rightColumns[rightCol] - topColumns[topCol];
 
                             // calculate leftmost edge's coordinates
-                            int leftCol = columns[topCol] - rowDiff;
+                            int leftCol = topColumns[topCol] - rowDiff;
                             int leftRow = row + colDiff;
                             if (leftRow < 0 || leftRow >= map.Length) continue;
                             if (leftCol < 0 || leftCol >= map[leftRow].Length) continue;
@@ -69,18 +69,6 @@ namespace AdventOfCode2026 {
                             int bottomRow = rightRow + colDiff;
                             if (bottomRow < 0 || bottomRow >= map.Length) continue;
                             if (bottomCol < 0 || bottomCol >= map[bottomCol].Length) continue;
-
-                            // when it is an unrotated square, both the top line and the right lines both trigger the above, so this ensures the same square is not matched more than once
-                            int[][] coords = new int[][]{
-                                new int[]{row, columns[topCol]},
-                                new int[]{rightRow, rightColumns[rightCol]},
-                                new int[]{leftRow, leftCol},
-                                new int[]{bottomRow, bottomCol}
-                            };
-                            Array.Sort(coords, (first, second) => first[0] == second[0] ? first[1].CompareTo(second[1]) : first[0].CompareTo(second[0]));
-                            (int, int, int, int, int, int, int, int) key = (coords[0][0], coords[0][1], coords[1][0], coords[1][1], coords[2][0], coords[2][1], coords[3][0], coords[3][1]);
-                            if (visited.Contains(key)) continue;
-                            visited.Add(key);
 
                             // verifying the calculated coordinates are trees
                             if (map[leftRow][leftCol] == TREE_CHARACTER && map[bottomRow][bottomCol] == TREE_CHARACTER) count++;
